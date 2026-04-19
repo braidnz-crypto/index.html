@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf Prehab Timer</title>
+    <style>
+        body { background-color: #1a1a1a; color: #00ff00; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #timer { font-size: 38vw; font-weight: bold; line-height: 1; }
+        #status { font-size: 24px; color: #888; margin-bottom: 20px; text-transform: uppercase; }
+        button { padding: 30px 60px; font-size: 30px; background-color: #00ff00; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="status">Ready to Film</div>
+    <div id="timer">30</div>
+    <button id="startBtn">ACTIVATE SYSTEM</button>
+
+    <script>
+        const timerDisplay = document.getElementById('timer');
+        const statusDisplay = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+        let recognition;
+        let isRunning = false;
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+            console.log("Heard:", transcript);
+            const triggers = ["let's go", "here we go", "let's start", "let's begin"];
+            if (triggers.some(t => transcript.includes(t)) && !isRunning) {
+                runTimer();
+            }
+        };
+
+        recognition.onend = () => { if (!isRunning) recognition.start(); };
+
+        startBtn.onclick = () => {
+            recognition.start();
+            startBtn.style.display = "none";
+            statusDisplay.innerText = "Listening...";
+        };
+
+        function runTimer() {
+            isRunning = true;
+            let count = 30;
+            timerDisplay.style.color = "#00ff00";
+            statusDisplay.innerText = "Action";
+            const interval = setInterval(() => {
+                count--;
+                timerDisplay.innerText = count;
+                if (count <= 5) timerDisplay.style.color = "red";
+                if (count <= 0) {
+                    clearInterval(interval);
+                    isRunning = false;
+                    timerDisplay.innerText = "DONE";
+                    timerDisplay.style.color = "white";
+                    statusDisplay.innerText = "Waiting...";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
